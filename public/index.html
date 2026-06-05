@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Achados & Perdidos - MVP</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="navbar-brand"><i class="fa-solid fa-box-open"></i> Achados e Perdidos!</div>
+        <div class="navbar-menu" id="user-menu">
+            <span style="font-size: 0.9rem; font-weight: 500; color: var(--secondary);">Olá, Usuário</span>
+            <button class="btn btn-outline" onclick="logout()"><i class="fa-solid fa-arrow-right-from-bracket"></i> Sair</button>
+        </div>
+    </nav>
+
+    <div id="modal-contato" class="modal-overlay">
+        <div class="modal-content">
+            <h3 style="margin-bottom: 0.5rem; color: var(--text-main);">Enviar Mensagem</h3>
+            <p style="font-size: 0.9rem; color: var(--text-muted); margin-bottom: 1.5rem;">
+                Você está entrando em contato sobre o item: <br><strong id="contato-item-nome" style="color: var(--primary);">Item</strong>
+            </p>
+            <div class="form-group">
+                <textarea class="form-control" id="msg-texto" rows="4" placeholder="Olá! Eu acho que sou o dono desse item. Podemos marcar de nos encontrar?"></textarea>
+            </div>
+            <div style="display: flex; gap: 1rem; justify-content: flex-end; margin-top: 1rem;">
+                <button class="btn btn-outline" onclick="fecharContato()">Cancelar</button>
+                <button class="btn btn-primary" onclick="enviarMensagem()"><i class="fa-solid fa-paper-plane"></i> Enviar</button>
+            </div>
+        </div>
+    </div>
+
+    <main class="main-container">
+        <div id="view-auth" class="view active">
+            <div class="auth-card">
+                <div id="form-login">
+                    <div class="auth-header"><h2>Bem-vindo de volta</h2><p>Acesse sua conta para continuar</p></div>
+                    <div class="auth-body">
+                        <div class="form-group"><label>E-mail</label><input type="email" class="form-control" placeholder="exemplo@email.com"></div>
+                        <div class="form-group"><label>Senha</label><input type="password" class="form-control" placeholder="••••••••"></div>
+                        <button class="btn btn-primary" style="width: 100%;" onclick="login()">Entrar no Sistema</button>
+                        <div class="auth-toggle">Não tem conta? <a href="#" onclick="toggleAuthMode()">Cadastre-se</a></div>
+                    </div>
+                </div>
+                <div id="form-register" style="display: none;">
+                    <div class="auth-header"><h2>Criar Conta</h2><p>Junte-se à nossa comunidade</p></div>
+                    <div class="auth-body">
+                        <div class="form-group"><label>Nome</label><input type="text" class="form-control" placeholder="Seu nome"></div>
+                        <div class="form-group"><label>E-mail</label><input type="email" class="form-control" placeholder="exemplo@email.com"></div>
+                        <div class="form-group"><label>Senha</label><input type="password" class="form-control" placeholder="Crie uma senha forte"></div>
+                        <button class="btn btn-primary" style="width: 100%;" onclick="simulateRegister()">Concluir Cadastro</button>
+                        <div class="auth-toggle">Já tem conta? <a href="#" onclick="toggleAuthMode()">Faça Login</a></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="view-dashboard" class="view">
+            <div class="dashboard-header">
+                <div>
+                    <h1 id="dashboard-title" style="font-size: 1.5rem; margin-bottom: 0.2rem;">Mural Geral</h1>
+                    <p id="dashboard-subtitle" style="color: var(--secondary); font-size: 0.9rem;">Todos os registros ativos na plataforma.</p>
+                </div>
+                <button class="btn btn-primary" onclick="iniciarCadastro()">
+                    <i class="fa-solid fa-plus"></i> Registrar Item
+                </button>
+            </div>
+
+            <div class="tabs-navigation">
+                <button class="tab-link active" id="tab-todos" onclick="switchTab('todos')"><i class="fa-solid fa-list"></i> Todos</button>
+                <button class="tab-link" id="tab-perdidos" onclick="switchTab('perdido')"><i class="fa-solid fa-triangle-exclamation"></i> Perdidos</button>
+                <button class="tab-link" id="tab-encontrados" onclick="switchTab('achado')"><i class="fa-solid fa-circle-check"></i> Encontrados</button>
+                <button class="tab-link" id="tab-meus" onclick="switchTab('meus')"><i class="fa-solid fa-user-tag"></i> Meus Registros</button>
+            </div>
+
+            <div class="filters">
+                <div class="filter-search">
+                    <i class="fa-solid fa-search"></i>
+                    <input type="text" class="form-control" placeholder="Buscar por palavra-chave...">
+                </div>
+            </div>
+
+            <div class="items-grid" id="container-itens">
+                <!-- Card 1 (De terceiros - Tem botão de Contato) -->
+                <div class="item-card item-type-perdido" data-tipo="perdido" data-titulo="Carteira de Couro Preta" data-desc="Contém documentos em nome de João da Silva." data-local="Praça Central" data-data="2026-06-01">
+                    <div class="item-image"><i class="fa-solid fa-wallet"></i><span class="badge badge-perdido">PERDIDO</span></div>
+                    <div class="item-content">
+                        <h3 class="item-title">Carteira de Couro Preta</h3>
+                        <p class="item-desc">Contém documentos em nome de João da Silva. Não havia dinheiro físico.</p>
+                        <div class="item-meta"><i class="fa-solid fa-calendar-day"></i> 01/06/2026</div>
+                        <div class="item-meta"><i class="fa-solid fa-location-dot"></i> Praça Central de Alimentação</div>
+                        <!-- NOVIDADE: Comunicação -->
+                        <div class="item-public-actions">
+                            <button class="btn btn-primary" style="width: 100%;" onclick="abrirContato('Carteira de Couro Preta')">
+                                <i class="fa-solid fa-comment-dots"></i> Entrar em Contato
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                <!-- Card 2 (Meus itens - Tem botão de Resolvido/Devolvido) -->
+                <div class="item-card item-type-achado item-owner-me" data-tipo="achado" data-titulo="Molho de Chaves" data-desc="3 chaves comuns e um chaveiro." data-local="Banco da biblioteca" data-data="2026-05-31">
+                    <div class="item-image" style="background-image: url('https://images.unsplash.com/photo-1584883446077-e6f778393e1b?auto=format&fit=crop&q=80&w=600'); background-color: transparent;">
+                        <span class="badge badge-achado">ENCONTRADO</span>
+                    </div>
+                    <div class="item-content">
+                        <h3 class="item-title">Molho de Chaves</h3>
+                        <p class="item-desc">3 chaves comuns e um chaveiro. Entregue na portaria.</p>
+                        <div class="item-meta"><i class="fa-solid fa-calendar-day"></i> 31/05/2026</div>
+                        <div class="item-meta"><i class="fa-solid fa-location-dot"></i> Banco próximo à biblioteca</div>
+                    </div>
+
+                    <div class="item-actions">
+                        <!-- NOVIDADE: Botão de Resolver -->
+                        <button class="btn btn-success" style="width: 100%; margin-bottom: 0.5rem;" onclick="marcarResolvido(this)">
+                            <i class="fa-solid fa-handshake"></i> Marcar como Devolvido
+                        </button>
+                        <button class="btn btn-outline" style="flex: 1;" onclick="editarItem(this)"><i class="fa-solid fa-pen"></i> Editar</button>
+                        <button class="btn btn-danger-outline" style="flex: 1;" onclick="excluirItem(this)"><i class="fa-solid fa-trash"></i></button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="view-register-item" class="view">
+            <button class="btn btn-text" style="margin-bottom: 1rem; padding-left: 0;" onclick="showView('view-dashboard')">
+                <i class="fa-solid fa-arrow-left"></i> Cancelar / Voltar
+            </button>
+            <div class="stepper-container">
+                <h2 id="form-main-title" style="margin-bottom: 1rem;">Registrar Novo Item</h2>
+                <div class="stepper-header">
+                    <div class="step-indicator active" id="ind-1">1</div>
+                    <div class="step-indicator" id="ind-2">2</div>
+                    <div class="step-indicator" id="ind-3"><i class="fa-solid fa-check"></i></div>
+                </div>
+                <div class="step-content active" id="step-1">
+                    <h3 class="step-title">Passo 1: Identificação</h3>
+                    <div class="form-group"><label>Tipo de Registro</label><select class="form-control" id="reg-tipo"><option value="perdido">Eu perdi um item (Procurando)</option><option value="achado">Eu encontrei um item (Devolvendo)</option></select></div>
+                    <div class="form-group"><label>Foto (Opcional)</label><div class="image-upload-container" id="upload-box"><i class="fa-solid fa-cloud-arrow-up" id="upload-icon"></i><p id="upload-text">Clique ou arraste uma foto do item aqui</p><input type="file" id="upload-input" accept="image/*" onchange="previewImage(event)"><img id="image-preview" alt="Pré-visualização"></div><button class="btn btn-outline" id="btn-remove-image" onclick="removeImage()"><i class="fa-solid fa-trash"></i> Remover Foto</button></div>
+                    <div class="form-group"><label>Título / Nome Curto</label><input type="text" class="form-control" id="reg-titulo" placeholder="Ex: Mochila Azul"></div>
+                    <div class="form-actions"><button class="btn btn-primary" onclick="goToStep(2)">Avançar <i class="fa-solid fa-arrow-right"></i></button></div>
+                </div>
+                <div class="step-content" id="step-2">
+                    <h3 class="step-title">Passo 2: Onde e Quando?</h3>
+                    <div class="form-group"><label>Localização (Onde ocorreu?)</label><input type="text" class="form-control" id="reg-local" placeholder="Ex: Refeitório Principal"></div>
+                    <div class="form-group"><label>Data</label><input type="date" class="form-control" id="reg-data"></div>
+                    <div class="form-group"><label>Descrição Detalhada</label><textarea class="form-control" id="reg-desc" rows="4" placeholder="Características marcantes, cor, modelo..."></textarea></div>
+                    <div class="form-actions"><button class="btn btn-outline" onclick="goToStep(1)">Voltar</button><button class="btn btn-primary" onclick="goToStep(3)">Revisar <i class="fa-solid fa-arrow-right"></i></button></div>
+                </div>
+                <div class="step-content" id="step-3">
+                    <h3 class="step-title">Passo 3: Concluir</h3>
+                    <div style="background: #f8fafc; border: 1px dashed var(--border); padding: 1.5rem; border-radius: 8px; text-align: center; margin-bottom: 1.5rem;"><i class="fa-solid fa-bullhorn" style="font-size: 2rem; color: var(--primary); margin-bottom: 1rem;"></i><h4 id="confirm-title">Pronto para salvar!</h4><p style="color: var(--secondary); font-size: 0.9rem; margin-top: 0.5rem;">Ao confirmar, as informações ficarão visíveis para a comunidade.</p></div>
+                    <div class="form-actions"><button class="btn btn-outline" onclick="goToStep(2)">Voltar e Editar</button><button class="btn btn-primary" id="btn-finalizar-registro" style="background-color: var(--success);" onclick="finishRegistration()"><i class="fa-solid fa-check"></i> Publicar Item</button></div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script src="script.js"></script>
+</body>
+</html>

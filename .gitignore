@@ -1,0 +1,13 @@
+# Ignorar dependências do Node
+node_modules/
+
+# Ignorar variáveis de ambiente (Senhas, chaves de API, etc)
+.env
+
+# Ignorar arquivos de log de erro
+npm-debug.log*
+yarn-error.log*
+
+# Ignorar arquivos de sistema operacional (Mac/Windows)
+.DS_Store
+Thumbs.db
